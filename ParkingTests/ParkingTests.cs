@@ -80,8 +80,5 @@ namespace ParkingTests
             Assert.IsNotNull(updatedParking.ExitTime);
         }
 
-        [TestMethod]
-        public void 
-
     }
 }
