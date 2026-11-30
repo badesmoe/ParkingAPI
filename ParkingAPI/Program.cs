@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ParkingAPI.Data;
 using ParkingAPI.Repositories;
-using ParkingAPI.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,12 +9,24 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Configuration.AddJsonFile("")
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", policy =>
+    {
+        policy.WithOrigins("http://parkingservice.tinysoft.dk");
+        policy.AllowAnyMethod();
+        policy.AllowAnyHeader();
+    });
+});
+
+builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ParkingDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
+builder.Services.AddScoped<CarDbRepository>();
+builder.Services.AddScoped<ParkingDbRepository>();
 
 var app = builder.Build();
 
