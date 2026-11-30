@@ -6,6 +6,7 @@ namespace ParkingAPI.Controllers
     [Route("api/[controller]")]
     public class ParkingController : ControllerBase
     {
+
     }
 }
  

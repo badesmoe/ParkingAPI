@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
         public DateTime? EntryTime { get; set; }
-        public DateTime? ExitTime { get; set; }
+        public DateTime? ExitTime { get; set; } = null;
         public Car Car { get; set; }
         public ParkedStatus Status { get; set; } = ParkedStatus.NotActive;
 
