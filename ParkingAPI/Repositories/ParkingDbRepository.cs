@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ParkingAPI.Data;
 using ParkingAPI.Models;
+using ParkingAPI.Services;
 
 namespace ParkingAPI.Repositories
 {
