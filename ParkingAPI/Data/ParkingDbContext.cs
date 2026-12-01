@@ -8,7 +8,7 @@ namespace ParkingAPI.Data
         public ParkingDbContext(DbContextOptions<ParkingDbContext> options) : base(options)
         {
         }
-        public DbSet<Car> Car { get; set; }
-        public DbSet<Parking> Parking { get; set; }
+        public DbSet<Car> Cars { get; set; }
+        public DbSet<Parking> Parkings { get; set; }
     }
 }
