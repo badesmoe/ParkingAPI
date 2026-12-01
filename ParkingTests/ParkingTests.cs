@@ -1,9 +1,13 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using ParkingAPI.Data;
 using ParkingAPI.Models;
 using ParkingAPI.Repositories;
+using ParkingAPI.Services;
+
 
 namespace ParkingTests
 {
@@ -11,7 +15,7 @@ namespace ParkingTests
     public sealed class ParkingTests
     {
         private ParkingDbContext _context;
-
+        private IConfiguration _configuration;
         [TestInitialize]
         public void Initialize()
         {
@@ -20,6 +24,9 @@ namespace ParkingTests
                 .Options;
 
             _context = new ParkingDbContext(options);
+            _configuration = new ConfigurationBuilder()
+                .AddJsonFile("appsettings.json")
+                .Build();
         }
 
         [TestCleanup]
@@ -80,5 +87,20 @@ namespace ParkingTests
             Assert.IsNotNull(updatedParking.ExitTime);
         }
 
+        [TestMethod]
+        public void AddParkingWithAPI_ShouldFillVariablesInParkedCar_ReturnObject()
+        {
+            // Arrange
+            var ParkingService = new ParkingService(new ParkingDbRepository(_context), _configuration);
+
+
+            // Act
+            var parking = ParkingService.Add("CM40390");
+
+
+            // Assert
+            //Assert.IsNotNull(parking);
+            Assert.AreEqual(parking.Car.color, "Grå");
+        }
     }
 }

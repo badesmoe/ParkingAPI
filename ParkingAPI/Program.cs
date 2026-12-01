@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ParkingAPI.Data;
 using ParkingAPI.Repositories;
+using ParkingAPI.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,7 @@ builder.Services.AddDbContext<ParkingDbContext>(options =>
 );
 builder.Services.AddScoped<CarDbRepository>();
 builder.Services.AddScoped<ParkingDbRepository>();
+builder.Services.AddScoped<ParkingService>();
 
 var app = builder.Build();
 
