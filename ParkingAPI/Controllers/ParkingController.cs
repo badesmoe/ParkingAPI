@@ -15,12 +15,12 @@ namespace ParkingAPI.Controllers
             _parkingService = parkingService;
         }
 
-        [HttpPost("{id}")]
+        [HttpPost]
         [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(400)]
-        public IActionResult Post(string licencePlate)
+        public IActionResult Post(string licensePlate)
         {
-            return Ok(_parkingService.Add(licencePlate));
+            return Ok(_parkingService.Add(licensePlate));
         }
 
     }
