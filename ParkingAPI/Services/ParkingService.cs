@@ -1,6 +1,6 @@
 ﻿using ParkingAPI.Repositories;
 using ParkingAPI.Models;
-using System.Text.Json;
+using Newtonsoft.Json;
 namespace ParkingAPI.Services
 {
     public class ParkingService
@@ -27,20 +27,71 @@ namespace ParkingAPI.Services
                 var response2 = client.GetAsync(getUrl).Result;
                 if (response2.IsSuccessStatusCode)
                 {
+
+                    var json = response2.Content.ReadAsStringAsync().Result;
+                    var vehicle = JsonConvert.DeserializeObject<VehicleResponse>(json);
+
                     var parking = new Parking
                     {
                         EntryTime = DateTime.Now,
                         Status = ParkedStatus.Active,
-                        Car = JsonSerializer.Deserialize<Car>(response2.Content.ReadAsStringAsync().Result)!
+
+                        Car = new Car
+                        {
+                            LicensePlate = licensePlate,
+
+                            Variant = new Variant
+                            {
+                                Name = vehicle!.Variant,
+
+                                Model = new Model
+                                {
+                                    Name = vehicle.Model,
+
+                                    Make = new Make
+                                    {
+                                        Name = vehicle.Make
+                                    }
+                                }
+                            },
+
+                            Color = new Color
+                            {
+                                Name = vehicle.Color
+                            },
+
+                            ChassisType = new ChassisType
+                            {
+                                Name = vehicle.ChassisType
+                            }
+                        }
                     };
+
                     _repository.Add(parking);
                     return parking;
                 }
             }
             return null;
         }
+    }
 
-        
+    // DTO class to hold the response from the MotorAPI
+    public class VehicleResponse
+    {
+        [JsonProperty("make")]
+        public string Make { get; set; } = string.Empty;
+
+        [JsonProperty("model")]
+        public string Model { get; set; } = string.Empty;
+
+        [JsonProperty("variant")]
+        public string Variant { get; set; } = string.Empty;
+
+        [JsonProperty("color")]
+        public string Color { get; set; } = string.Empty;
+
+        [JsonProperty("chassis_type")]
+        public string ChassisType { get; set; } = string.Empty;
     }
 }
 

@@ -93,14 +93,15 @@ namespace ParkingTests
             // Arrange
             var ParkingService = new ParkingService(new ParkingDbRepository(_context), _configuration);
 
-
             // Act
             var parking = ParkingService.Add("CM40390");
 
-
             // Assert
-            //Assert.IsNotNull(parking);
-            Assert.AreEqual(parking.Car.color, "Grå");
+            Assert.IsNotNull(parking);
+            Assert.AreEqual(parking.Car.Variant.Name,"1.0 (hatchback)");
+            Assert.AreEqual(parking.Car.Variant.Model.Name, "I10");
+            Assert.AreEqual(parking.Car.Variant.Model.Make.Name, "HYUNDAI");
+            Assert.AreEqual(parking.Car.Color.Name, "Grå");
         }
     }
 }
