@@ -1,4 +1,6 @@
-﻿namespace ParkingAPI.Models
+﻿using Newtonsoft.Json;
+
+namespace ParkingAPI.Models
 {
     public class Car
     {
@@ -6,7 +8,6 @@
         public string LicensePlate { get; set; } = string.Empty;
         public Variant Variant { get; set; } = null!;
         public int VariantId { get; set; }
-        public string color { get; set; } = string.Empty;
         public Color Color { get; set; } = null!;
         public int ColorId { get; set; }
         public ChassisType ChassisType { get; set; } = null!;
