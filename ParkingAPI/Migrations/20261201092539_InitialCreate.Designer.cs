@@ -12,7 +12,7 @@ using ParkingAPI.Data;
 namespace ParkingAPI.Migrations
 {
     [DbContext(typeof(ParkingDbContext))]
-    [Migration("20261125092303_InitialCreate")]
+    [Migration("20261201092539_InitialCreate")]
     partial class InitialCreate
     {
         /// <inheritdoc />
