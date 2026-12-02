@@ -20,13 +20,24 @@ namespace ParkingAPI.Controllers
         [ProducesResponseType(400)]
         public IActionResult Post(string licensePlate)
         {
-            return Ok(_parkingService.Add(licensePlate));
+            var parking = _parkingService.Add(licensePlate);
+            if (parking != null)
+            {
+                return Ok(parking);
+            }
+            return BadRequest("Failed to add parking automatically. Add manually");
         }
 
         [HttpPut]
         public IActionResult Put(string licensePlate)
         {
-            return Ok(_parkingService);
+            var parking = _parkingService.Update(licensePlate);
+
+            if (parking != null)
+            {
+                return Ok(parking);
+            }
+            return NotFound($"Parking with license plate '{licensePlate}' not found.");
         }
 
     }

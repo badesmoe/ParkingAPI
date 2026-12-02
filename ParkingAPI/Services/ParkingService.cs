@@ -15,8 +15,6 @@ namespace ParkingAPI.Services
         }
         public Parking? Add(string licensePlate)
         {
-            //var url = $"https://v1.motorapi.dk/vehicles/{licensePlate}";
-
             var searchUrl = $"https://v1.motorapi.dk/vehicles/_search?registration_number={licensePlate}";
             var client = new HttpClient();
             var apiToken = _configuration["MOTORAPI_KEY"];
@@ -76,7 +74,15 @@ namespace ParkingAPI.Services
         }
         public Parking? Update(string licensePlate)
         {
-            var parking = _repository.
+            var parking = _repository.GetParkingByLicensePlate(licensePlate);
+            if (parking != null)
+            {
+                parking.ExitTime = DateTime.Now;
+                parking.Status = ParkedStatus.NotActive;
+                _repository.UpdateExitTime(parking);
+                return parking;
+            }
+            return null;
         }
     }
 

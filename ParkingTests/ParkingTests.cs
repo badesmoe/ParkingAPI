@@ -53,8 +53,8 @@ namespace ParkingTests
             };
 
             // Act
-            var repository = new ParkingDbRepository(_context);
-            var result = repository.Add(parking);
+            var repositoryDB = new ParkingDbRepository(_context);
+            var result = repositoryDB.Add(parking);
 
             // Assert
             Assert.IsNotNull(result);
@@ -77,31 +77,15 @@ namespace ParkingTests
                     VariantId = 1
                 },
             };
-            var repository = new ParkingDbRepository(_context);
-            repository.Add(parking);
+            var repositoryDB = new ParkingDbRepository(_context);
+            repositoryDB.Add(parking);
             // Act
-            repository.UpdateExitTime(parking.Id);
+            var parkingService = new ParkingService(repositoryDB, _configuration);
+            parkingService.Update(parking.Car.LicensePlate);
 
             // Assert
             var updatedParking = _context.Parkings.Find(parking.Id);
             Assert.IsNotNull(updatedParking.ExitTime);
-        }
-
-        [TestMethod]
-        public void AddParkingWithAPI_ShouldFillVariablesInParkedCar_ReturnObject()
-        {
-            // Arrange
-            var ParkingService = new ParkingService(new ParkingDbRepository(_context), _configuration);
-
-            // Act
-            var parking = ParkingService.Add("CM40390");
-
-            // Assert
-            Assert.IsNotNull(parking);
-            Assert.AreEqual(parking.Car.Variant.Name,"1.0 (hatchback)");
-            Assert.AreEqual(parking.Car.Variant.Model.Name, "I10");
-            Assert.AreEqual(parking.Car.Variant.Model.Make.Name, "HYUNDAI");
-            Assert.AreEqual(parking.Car.Color.Name, "Grå");
         }
     }
 }

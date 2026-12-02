@@ -19,27 +19,33 @@ namespace ParkingAPI.Repositories
             return parkings;
         }
 
-        public Parking Add(Parking parking)
+        public Parking? GetParkingByLicensePlate(string licensePlate)
+        {
+            var parking = _context.Parkings.FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            return parking;
+        }
+
+        public Parking? Add(Parking parking)
         {
             if (parking.Car != null)
             {
                 parking.Car = ResolveCar(parking.Car);
+                _context.Parkings.Add(parking);
+                _context.SaveChanges();
+                return parking;
             }
-
-            _context.Parkings.Add(parking);
-            _context.SaveChanges();
-            return parking;
+            return null;
         }
 
-        public Parking? UpdateExitTime(int id)
+        public Parking? UpdateExitTime(Parking parking)
         {
-            var parking = _context.Parkings.FirstOrDefault(p => p.Id == id);
             if (parking != null)
             {
-                parking.ExitTime = DateTime.Now;
+                _context.Update(parking);
                 _context.SaveChanges();
+                return parking;
             }
-            return parking;
+            return null;
         }
         #region ResolveMetoder
         // Genbruger eksisterende rækker i stedet for at oprette dubletter
