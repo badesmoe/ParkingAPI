@@ -14,18 +14,23 @@ namespace ParkingAPI.Repositories
         }
         public IEnumerable<Parking> GetAllParkings()
         {
-            var parkings = _context.Parkings.Include(p => p.Car.Variant.Model.Make).Include(v => v.Car.Color).ToList();
+            var parkings = _context.Parkings.Include(p => p.Car.Variant.Model.Make)
+                                            .Include(v => v.Car.Color)
+                                            .Include(c => c.Car.ChassisType)
+                                            .ToList();
             return parkings;
         }
 
         public Parking? GetActiveParkingByLicensePlate(string licensePlate)
         {
-            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.Active).FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.Active)
+                                            .FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
             return parking;
         }
         public Parking? GetNotActiveParkingByLicensePlate(string licensePlate)
         {
-            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.NotActive).FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.NotActive)
+                                            .FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
             return parking;
         }
         public IEnumerable<Parking>? GetParkingsByLicensePlate(string licensePlate)
