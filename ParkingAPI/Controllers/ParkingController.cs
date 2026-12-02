@@ -29,10 +29,11 @@ namespace ParkingAPI.Controllers
         }
 
         [HttpPut]
+        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(404)]
         public IActionResult Put(string licensePlate)
         {
             var parking = _parkingService.Update(licensePlate);
-
             if (parking != null)
             {
                 return Ok(parking);

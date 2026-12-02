@@ -65,7 +65,11 @@ namespace ParkingAPI.Services
                             }
                         }
                     };
-
+                    var checkDublicateParking = _repository.GetParkingByLicensePlate(licensePlate);
+                    if (checkDublicateParking?.Status == ParkedStatus.Active)
+                    {
+                        return null;
+                    }
                     _repository.Add(parking);
                     return parking;
                 }
