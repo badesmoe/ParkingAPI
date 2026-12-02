@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ParkingAPI.Services;
+using ParkingAPI.Models;
+
 
 namespace ParkingAPI.Controllers
 {
@@ -13,6 +15,19 @@ namespace ParkingAPI.Controllers
         public ParkingController(ParkingService parkingService)
         {
             _parkingService = parkingService;
+        }
+
+        [HttpGet]
+        [ProducesResponseType(typeof(IEnumerable<Parking>), 200)]
+        [ProducesResponseType(400)]
+        public IActionResult GetAll()
+        {
+            var parkings = _parkingService.GetAllParkings();
+            if (parkings != null)
+            {
+                return Ok(parkings);
+            }
+            return BadRequest("Failed to retrieve parkings.");
         }
 
         [HttpPost]

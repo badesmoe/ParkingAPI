@@ -13,6 +13,11 @@ namespace ParkingAPI.Services
             _repository = repository;
             _configuration = configuration;
         }
+
+        public IEnumerable<Parking> GetAllParkings()
+        {
+            return _repository.GetAllParkings();
+        }
         public Parking? Add(string licensePlate)
         {
             var searchUrl = $"https://v1.motorapi.dk/vehicles/_search?registration_number={licensePlate}";
@@ -65,7 +70,7 @@ namespace ParkingAPI.Services
                             }
                         }
                     };
-                    var checkDublicateParking = _repository.GetParkingByLicensePlate(licensePlate);
+                    var checkDublicateParking = _repository.GetActiveParkingByLicensePlate(licensePlate);
                     if (checkDublicateParking?.Status == ParkedStatus.Active)
                     {
                         return null;
@@ -78,7 +83,7 @@ namespace ParkingAPI.Services
         }
         public Parking? Update(string licensePlate)
         {
-            var parking = _repository.GetParkingByLicensePlate(licensePlate);
+            var parking = _repository.GetActiveParkingByLicensePlate(licensePlate);
             if (parking != null)
             {
                 parking.ExitTime = DateTime.Now;

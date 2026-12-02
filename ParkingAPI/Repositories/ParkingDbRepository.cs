@@ -19,10 +19,20 @@ namespace ParkingAPI.Repositories
             return parkings;
         }
 
-        public Parking? GetParkingByLicensePlate(string licensePlate)
+        public Parking? GetActiveParkingByLicensePlate(string licensePlate)
         {
-            var parking = _context.Parkings.FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.Active).FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
             return parking;
+        }
+        public Parking? GetNotActiveParkingByLicensePlate(string licensePlate)
+        {
+            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.NotActive).FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            return parking;
+        }
+        public IEnumerable<Parking>? GetParkingsByLicensePlate(string licensePlate)
+        {
+            var parkings = _context.Parkings.Where(p => p.Car.LicensePlate == licensePlate).ToList();
+            return parkings;
         }
 
         public Parking? Add(Parking parking)
