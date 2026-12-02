@@ -14,7 +14,7 @@ namespace ParkingAPI.Repositories
         }
         public IEnumerable<Parking> GetAllParkings()
         {
-            var parkings = _context.Parkings.Include(p => p.Car).ToList();
+            var parkings = _context.Parkings.Include(p => p.Car.Variant.Model.Make).Include(v => v.Car.Color).ToList();
             return parkings;
         }
 
