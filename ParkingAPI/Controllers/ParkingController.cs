@@ -30,6 +30,19 @@ namespace ParkingAPI.Controllers
             return BadRequest("Failed to retrieve parkings.");
         }
 
+        [HttpGet("{licensePlate}")]
+        [ProducesResponseType(typeof(Parking), 200)]
+        [ProducesResponseType(400)]
+        public IActionResult GetByLicensePlate(string licensePlate)
+        {
+            var parking = _parkingService.GetActiveParkingByLicensePlate(licensePlate);
+            if (parking != null)
+            {
+                return Ok(parking);
+            }
+            return BadRequest($"No active parking found for license plate '{licensePlate}'.");
+        }
+
         [HttpPost]
         [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(400)]

@@ -18,6 +18,10 @@ namespace ParkingAPI.Services
         {
             return _repository.GetAllParkings();
         }
+        public Parking? GetActiveParkingByLicensePlate(string licensePlate)
+        {
+            return _repository.GetActiveParkingByLicensePlate(licensePlate);
+        }
         public Parking? Add(string licensePlate)
         {
             var searchUrl = $"https://v1.motorapi.dk/vehicles/_search?registration_number={licensePlate}";
