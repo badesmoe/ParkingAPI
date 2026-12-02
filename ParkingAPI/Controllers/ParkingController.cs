@@ -23,6 +23,12 @@ namespace ParkingAPI.Controllers
             return Ok(_parkingService.Add(licensePlate));
         }
 
+        [HttpPut]
+        public IActionResult Put(string licensePlate)
+        {
+            return Ok(_parkingService);
+        }
+
     }
 }
  

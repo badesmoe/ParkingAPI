@@ -1,6 +1,7 @@
-﻿using ParkingAPI.Repositories;
-using ParkingAPI.Models;
+﻿using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using ParkingAPI.Models;
+using ParkingAPI.Repositories;
 namespace ParkingAPI.Services
 {
     public class ParkingService
@@ -72,6 +73,10 @@ namespace ParkingAPI.Services
                 }
             }
             return null;
+        }
+        public Parking? Update(string licensePlate)
+        {
+            var parking = _repository.
         }
     }
 
