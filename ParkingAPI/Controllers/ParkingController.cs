@@ -25,7 +25,7 @@ namespace ParkingAPI.Controllers
             {
                 return Ok(parking);
             }
-            return BadRequest("Failed to add parking automatically. Add manually");
+            return BadRequest("Parking already exists or failed to add. Check and add manually.");
         }
 
         [HttpPut]
