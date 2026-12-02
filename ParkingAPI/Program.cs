@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ParkingAPI.Data;
+using ParkingAPI.Hubs;
 using ParkingAPI.Repositories;
 using ParkingAPI.Services;
 
@@ -10,15 +11,12 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin();
-        policy.AllowAnyMethod();
-        policy.AllowAnyHeader();
-    });
-});
+builder.Services.AddSignalR();
+builder.Services.AddCors(o => o.AddPolicy("vue", p => p
+        .WithOrigins("http://zpark.tinysoft.dk")
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        .AllowCredentials()));
 
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ParkingDbContext>(options =>
@@ -42,7 +40,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseSwagger();
 app.UseSwaggerUI();
-app.UseCors("AllowAll");
+app.UseCors("vue");
+app.MapHub<NotificationHub>("/hubs/notificationHub");
 app.UseAuthorization();
 
 app.MapControllers();

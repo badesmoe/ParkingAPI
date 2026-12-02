@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ParkingAPI.Services;
 using ParkingAPI.Models;
+using Microsoft.AspNetCore.SignalR;
+using ParkingAPI.Hubs;
 
 
 namespace ParkingAPI.Controllers
@@ -10,11 +12,11 @@ namespace ParkingAPI.Controllers
     public class ParkingController : ControllerBase
     {
         private readonly ParkingService _parkingService;
-
-        //YAAY
-        public ParkingController(ParkingService parkingService)
+        private readonly IHubContext<NotificationHub> _hub;
+        public ParkingController(ParkingService parkingService, IHubContext<NotificationHub> hub)
         {
             _parkingService = parkingService;
+            _hub = hub;
         }
 
         [HttpGet]
@@ -46,11 +48,12 @@ namespace ParkingAPI.Controllers
         [HttpPost]
         [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(400)]
-        public IActionResult Post(string licensePlate)
+        public async Task<IActionResult> Post(string licensePlate)
         {
             var parking = _parkingService.Add(licensePlate);
             if (parking != null)
             {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"New parking added for license plate: {licensePlate}");
                 return Ok(parking);
             }
             return BadRequest("Parking already exists or failed to add. Check and add manually.");
@@ -59,11 +62,12 @@ namespace ParkingAPI.Controllers
         [HttpPut]
         [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(404)]
-        public IActionResult Put(string licensePlate)
+        public async Task<IActionResult> Put(string licensePlate)
         {
             var parking = _parkingService.Update(licensePlate);
             if (parking != null)
             {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Parking ended for license plate: {licensePlate}");
                 return Ok(parking);
             }
             return NotFound($"Parking with license plate '{licensePlate}' not found.");
