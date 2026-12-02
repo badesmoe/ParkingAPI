@@ -13,7 +13,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 builder.Services.AddCors(o => o.AddPolicy("vue", p => p
-        .WithOrigins("http://zpark.tinysoft.dk")
+        .WithOrigins("http://zpark.tinysoft.dk", "http://localhost:5500")
         .AllowAnyMethod()
         .AllowAnyHeader()
         .AllowCredentials()));
