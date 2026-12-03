@@ -6,6 +6,8 @@
         public DateTime? EntryTime { get; set; }
         public DateTime? ExitTime { get; set; } = null;
         public Car Car { get; set; }
+        public byte[]? EntryImage { get; set; } = null;
+        public string? EntryImageContentType { get; set; } = null;
         public ParkedStatus Status { get; set; } = ParkedStatus.NotActive;
 
         public Parking() { }

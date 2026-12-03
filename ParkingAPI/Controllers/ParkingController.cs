@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ParkingAPI.Models;
 using ParkingAPI.Services;
 using ParkingAPI.Models;
 using Microsoft.AspNetCore.SignalR;
@@ -62,37 +63,32 @@ namespace ParkingAPI.Controllers
         /// <returns>An <see cref="OkObjectResult"/> containing the parking entry if added; otherwise, a <see
         /// cref="BadRequestObjectResult"/>.</returns>
         [HttpPost]
-        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(typeof(Parking), 200)]
         [ProducesResponseType(400)]
-        public async Task<IActionResult> Post(string licensePlate)
-        {
-            var parking = _parkingService.Add(licensePlate);
-            if (parking != null)
-            {
-                await _hub.Clients.All.SendAsync("ReceiveNotification", $"New parking added for license plate: {licensePlate}");
-                return Ok(parking);
-            }
-            return BadRequest("Parking already exists or failed to add. Check and add manually.");
-        }
-
-        /// <summary>
-        /// Ends the parking session for the specified license plate and notifies connected clients when successful.
-        /// </summary>
-        /// <param name="licensePlate">The license plate associated with the parking session to end.</param>
-        /// <returns>An action result containing the updated parking information, or a 404 response if no parking session is
-        /// found.</returns>
-        [HttpPut]
-        [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(404)]
-        public async Task<IActionResult> Put(string licensePlate)
+        public IActionResult Post([FromQuery] string licensePlate, IFormFile? image = null)
         {
-            var parking = _parkingService.Update(licensePlate);
-            if (parking != null)
+            byte[]? bytes = null;
+            string? contentType = null;
+
+            if (image is { Length: > 0 })
             {
-                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Parking ended for license plate: {licensePlate}");
-                return Ok(parking);
+                if (image.ContentType != "image/jpeg")
+                    return BadRequest("Kun JPEG er tilladt.");
+                if (image.Length > 2 * 1024 * 1024)
+                    return BadRequest("Billedet er for stort (maks 2 MB).");
+
+                using var ms = new MemoryStream();
+                image.CopyTo(ms);
+                bytes = ms.ToArray();
+                contentType = image.ContentType;
             }
-            return NotFound($"Parking with license plate '{licensePlate}' not found.");
+
+            var parking = _parkingService.Add(licensePlate, bytes, contentType);
+            if (parking == null)
+                return NotFound();
+
+            return Ok(parking);
         }
 
     }

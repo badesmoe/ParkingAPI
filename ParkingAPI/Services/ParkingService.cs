@@ -13,16 +13,7 @@ namespace ParkingAPI.Services
             _repository = repository;
             _configuration = configuration;
         }
-
-        public IEnumerable<Parking> GetAllParkings()
-        {
-            return _repository.GetAllParkings();
-        }
-        public Parking? GetActiveParkingByLicensePlate(string licensePlate)
-        {
-            return _repository.GetActiveParkingByLicensePlate(licensePlate);
-        }
-        public Parking? Add(string licensePlate)
+        public Parking? Add(string licensePlate, byte[]? entryImage, string? entryImageContentType)
         {
             var searchUrl = $"https://v1.motorapi.dk/vehicles/_search?registration_number={licensePlate}";
             var client = new HttpClient();
@@ -43,6 +34,8 @@ namespace ParkingAPI.Services
                     {
                         EntryTime = DateTime.Now,
                         Status = ParkedStatus.Active,
+                        EntryImage = entryImage,
+                        EntryImageContentType = entryImageContentType,
 
                         Car = new Car
                         {
