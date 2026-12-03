@@ -12,7 +12,7 @@ namespace ParkingAPI.Services
             _repository = repository;
             _configuration = configuration;
         }
-        public Parking? Add(string licensePlate)
+        public Parking? Add(string licensePlate, byte[]? entryImage, string? entryImageContentType)
         {
             //var url = $"https://v1.motorapi.dk/vehicles/{licensePlate}";
 
@@ -35,6 +35,8 @@ namespace ParkingAPI.Services
                     {
                         EntryTime = DateTime.Now,
                         Status = ParkedStatus.Active,
+                        EntryImage = entryImage,
+                        EntryImageContentType = entryImageContentType,
 
                         Car = new Car
                         {
