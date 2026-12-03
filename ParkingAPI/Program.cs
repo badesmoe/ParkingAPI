@@ -3,6 +3,7 @@ using ParkingAPI.Data;
 using ParkingAPI.Hubs;
 using ParkingAPI.Repositories;
 using ParkingAPI.Services;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,7 +19,14 @@ builder.Services.AddCors(o => o.AddPolicy("vue", p => p
         .AllowAnyHeader()
         .AllowCredentials()));
 
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+
+    options.IncludeXmlComments(xmlPath);
+});
+
 builder.Services.AddDbContext<ParkingDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
