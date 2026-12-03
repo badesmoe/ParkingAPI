@@ -91,6 +91,20 @@ namespace ParkingAPI.Controllers
             return Ok(parking);
         }
 
+        [HttpPut]
+        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> Put(string licensePlate)
+        {
+            var parking = _parkingService.Update(licensePlate);
+            if (parking != null)
+            {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Parking ended for license plate: {licensePlate}");
+                return Ok(parking);
+            }
+            return NotFound($"Parking with license plate '{licensePlate}' not found.");
+        }
+
     }
 }
  
