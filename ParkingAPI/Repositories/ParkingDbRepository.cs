@@ -14,32 +14,52 @@ namespace ParkingAPI.Repositories
         }
         public IEnumerable<Parking> GetAllParkings()
         {
-            var parkings = _context.Parkings.ToList();
-            _context.SaveChanges();
+            var parkings = _context.Parkings.Include(p => p.Car.Variant.Model.Make)
+                                            .Include(v => v.Car.Color)
+                                            .Include(c => c.Car.ChassisType)
+                                            .ToList();
             return parkings;
         }
 
-        public Parking Add(Parking parking)
+        public Parking? GetActiveParkingByLicensePlate(string licensePlate)
+        {
+            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.Active)
+                                            .FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            return parking;
+        }
+        public Parking? GetNotActiveParkingByLicensePlate(string licensePlate)
+        {
+            var parking = _context.Parkings.Where(s => s.Status == ParkedStatus.NotActive)
+                                            .FirstOrDefault(p => p.Car.LicensePlate == licensePlate);
+            return parking;
+        }
+        public IEnumerable<Parking>? GetParkingsByLicensePlate(string licensePlate)
+        {
+            var parkings = _context.Parkings.Where(p => p.Car.LicensePlate == licensePlate).ToList();
+            return parkings;
+        }
+
+        public Parking? Add(Parking parking)
         {
             if (parking.Car != null)
             {
                 parking.Car = ResolveCar(parking.Car);
+                _context.Parkings.Add(parking);
+                _context.SaveChanges();
+                return parking;
             }
-
-            _context.Parkings.Add(parking);
-            _context.SaveChanges();
-            return parking;
+            return null;
         }
 
-        public Parking? UpdateExitTime(int id)
+        public Parking? UpdateExitTime(Parking parking)
         {
-            var parking = _context.Parkings.FirstOrDefault(p => p.Id == id);
             if (parking != null)
             {
-                parking.ExitTime = DateTime.Now;
+                _context.Update(parking);
                 _context.SaveChanges();
+                return parking;
             }
-            return parking;
+            return null;
         }
         #region ResolveMetoder
         // Genbruger eksisterende rækker i stedet for at oprette dubletter

@@ -1,7 +1,9 @@
 using Microsoft.EntityFrameworkCore;
 using ParkingAPI.Data;
+using ParkingAPI.Hubs;
 using ParkingAPI.Repositories;
 using ParkingAPI.Services;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,17 +12,21 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddCors(options =>
+builder.Services.AddSignalR();
+builder.Services.AddCors(o => o.AddPolicy("vue", p => p
+        .WithOrigins("https://zpark.tinysoft.dk")
+        .AllowAnyMethod()
+        .AllowAnyHeader()
+        .AllowCredentials()));
+
+builder.Services.AddSwaggerGen(options =>
 {
-    options.AddPolicy("AllowAll", policy =>
-    {
-        policy.AllowAnyOrigin();
-        policy.AllowAnyMethod();
-        policy.AllowAnyHeader();
-    });
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
+
+    options.IncludeXmlComments(xmlPath);
 });
 
-builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<ParkingDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")
@@ -42,6 +48,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseSwagger();
 app.UseSwaggerUI();
+app.UseCors("vue");
+app.MapHub<NotificationHub>("/hubs/notificationHub");
 app.UseAuthorization();
 
 app.MapControllers();
