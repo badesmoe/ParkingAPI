@@ -66,7 +66,7 @@ namespace ParkingAPI.Controllers
         [ProducesResponseType(typeof(Parking), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(404)]
-        public IActionResult Post([FromQuery] string licensePlate, IFormFile? image = null)
+        public async Task<IActionResult> Post([FromQuery] string licensePlate, IFormFile? image = null)
         {
             byte[]? bytes = null;
             string? contentType = null;
@@ -88,6 +88,7 @@ namespace ParkingAPI.Controllers
             if (parking == null)
                 return NotFound();
 
+            await _hub.Clients.All.SendAsync("ReceiveNotification", $"New parking added for license plate: {licensePlate}");
             return Ok(parking);
         }
 
