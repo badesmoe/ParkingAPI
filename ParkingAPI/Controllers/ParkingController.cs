@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ParkingAPI.Models;
 using ParkingAPI.Services;
-using ParkingAPI.Models;
 using Microsoft.AspNetCore.SignalR;
 using ParkingAPI.Hubs;
 
@@ -90,6 +89,7 @@ namespace ParkingAPI.Controllers
 
             return Ok(parking);
         }
+
 
     }
 }
