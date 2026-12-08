@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using ParkingAPI.Data;
 using ParkingAPI.Models;
 using ParkingAPI.Hubs;
+using ParkingAPI.Models;
 using ParkingAPI.Repositories;
 using ParkingAPI.Services;
 using System.Reflection;
@@ -66,6 +67,7 @@ builder.Services.AddAuthentication(o =>
 
     };
 });
+builder.Services.AddScoped<ImageStorage>();
 
 var app = builder.Build();
 
