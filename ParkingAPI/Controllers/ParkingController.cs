@@ -59,6 +59,19 @@ namespace ParkingAPI.Controllers
             return BadRequest("Parking already exists or failed to add. Check and add manually.");
         }
 
+        [HttpPost("error")]
+        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> PostError(string message)
+        {
+            if (message != null)
+            {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Error occurred: {message}");
+                return Ok(message);
+            }
+            return BadRequest("No error message provided.");
+        }
+
         [HttpPut]
         [ProducesResponseType(typeof(string), 200)]
         [ProducesResponseType(404)]
