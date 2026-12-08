@@ -33,7 +33,7 @@ namespace ParkingAPI.Services
 
                     var parking = new Parking
                     {
-                        EntryTime = DateTime.Now,
+                        EntryTime = DateTime.UtcNow,
                         Status = ParkedStatus.Active,
                         EntryImage = entryImage,
                         EntryImageContentType = entryImageContentType,
@@ -84,7 +84,7 @@ namespace ParkingAPI.Services
             var parking = _repository.GetActiveParkingByLicensePlate(licensePlate);
             if (parking != null)
             {
-                parking.ExitTime = DateTime.Now;
+                parking.ExitTime = DateTime.UtcNow;
                 parking.Status = ParkedStatus.NotActive;
                 _repository.UpdateExitTime(parking);
                 return parking;
