@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 using ParkingAPI.Models;
 
 namespace ParkingAPI.Data
@@ -10,6 +11,7 @@ namespace ParkingAPI.Data
         }
         public DbSet<Car> Cars { get; set; }
         public DbSet<Parking> Parkings { get; set; }
+        public DbSet<User> User { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

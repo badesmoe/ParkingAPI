@@ -1,10 +1,15 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using ParkingAPI.Data;
+using ParkingAPI.Models;
 using ParkingAPI.Hubs;
 using ParkingAPI.Models;
 using ParkingAPI.Repositories;
 using ParkingAPI.Services;
 using System.Reflection;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,9 +38,35 @@ builder.Services.AddDbContext<ParkingDbContext>(options =>
         builder.Configuration.GetConnectionString("DefaultConnection")
     )
 );
+
 builder.Services.AddScoped<CarDbRepository>();
 builder.Services.AddScoped<ParkingDbRepository>();
 builder.Services.AddScoped<ParkingService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddScoped<UserDbRepository>();
+
+var jwtSettings = builder.Configuration.GetSection("JWT");
+var key = Encoding.ASCII.GetBytes(jwtSettings["Key"]!);
+
+builder.Services.AddAuthentication(o =>
+{
+    o.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    o.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(o =>
+{
+    o.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtSettings["Issuer"],
+        ValidAudience = jwtSettings["Audience"],
+        IssuerSigningKey = new SymmetricSecurityKey(key)
+
+    };
+});
 builder.Services.AddScoped<ImageStorage>();
 
 var app = builder.Build();
@@ -48,10 +79,30 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<ParkingDbContext>();
+
+    if (!db.User.Any(u => u.Name == "admin"))
+    {
+        var hasher = new PasswordHasher<User>();
+        var admin = new User
+        {
+            Name = "admin",
+            Role = Role.Admin
+        };
+        admin.Password = hasher.HashPassword(admin, "admin");
+
+        db.User.Add(admin);
+        db.SaveChanges();
+    }
+}
+
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("vue");
 app.MapHub<NotificationHub>("/hubs/notificationHub");
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
