@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ParkingAPI.Models;
 using ParkingAPI.Services;
 using ParkingAPI.Models;
 using Microsoft.AspNetCore.SignalR;
@@ -19,6 +20,10 @@ namespace ParkingAPI.Controllers
             _hub = hub;
         }
 
+        /// <summary>
+        /// Retrieves all parking records.
+        /// </summary>
+        /// <returns>An <see cref="IActionResult"/> containing the parking records, or a bad request response if retrieval fails.</returns>
         [HttpGet]
         [ProducesResponseType(typeof(IEnumerable<Parking>), 200)]
         [ProducesResponseType(400)]
@@ -32,6 +37,12 @@ namespace ParkingAPI.Controllers
             return BadRequest("Failed to retrieve parkings.");
         }
 
+        /// <summary>
+        /// Retrieves active parking information for a license plate.
+        /// </summary>
+        /// <param name="licensePlate">The license plate to search for.</param>
+        /// <returns>An <see cref="OkObjectResult"/> containing the active parking information, or a <see
+        /// cref="BadRequestObjectResult"/> if no active parking is found.</returns>
         [HttpGet("{licensePlate}")]
         [ProducesResponseType(typeof(Parking), 200)]
         [ProducesResponseType(400)]
@@ -45,18 +56,39 @@ namespace ParkingAPI.Controllers
             return BadRequest($"No active parking found for license plate '{licensePlate}'.");
         }
 
+        /// <summary>
+        /// Adds a parking entry for the specified license plate and notifies all connected clients when successful.
+        /// </summary>
+        /// <param name="licensePlate">The license plate to add.</param>
+        /// <returns>An <see cref="OkObjectResult"/> containing the parking entry if added; otherwise, a <see
+        /// cref="BadRequestObjectResult"/>.</returns>
         [HttpPost]
-        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(typeof(Parking), 200)]
         [ProducesResponseType(400)]
-        public async Task<IActionResult> Post(string licensePlate)
+        [ProducesResponseType(404)]
+        public IActionResult Post([FromQuery] string licensePlate, IFormFile? image = null)
         {
-            var parking = _parkingService.Add(licensePlate);
-            if (parking != null)
+            byte[]? bytes = null;
+            string? contentType = null;
+
+            if (image is { Length: > 0 })
             {
-                await _hub.Clients.All.SendAsync("ReceiveNotification", $"New parking added for license plate: {licensePlate}");
-                return Ok(parking);
+                if (image.ContentType != "image/jpeg")
+                    return BadRequest("Kun JPEG er tilladt.");
+                if (image.Length > 2 * 1024 * 1024)
+                    return BadRequest("Billedet er for stort (maks 2 MB).");
+
+                using var ms = new MemoryStream();
+                image.CopyTo(ms);
+                bytes = ms.ToArray();
+                contentType = image.ContentType;
             }
-            return BadRequest("Parking already exists or failed to add. Check and add manually.");
+
+            var parking = _parkingService.Add(licensePlate, bytes, contentType);
+            if (parking == null)
+                return NotFound();
+
+            return Ok(parking);
         }
 
         [HttpPost("error")]
