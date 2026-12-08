@@ -156,6 +156,12 @@ namespace ParkingAPI.Migrations
                     b.Property<int>("CarId")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("EntryImage")
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<string>("EntryImageContentType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<DateTime?>("EntryTime")
                         .HasColumnType("datetime2");
 

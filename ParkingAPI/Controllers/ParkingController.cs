@@ -65,7 +65,7 @@ namespace ParkingAPI.Controllers
         [ProducesResponseType(typeof(Parking), 200)]
         [ProducesResponseType(400)]
         [ProducesResponseType(404)]
-        public IActionResult Post([FromQuery] string licensePlate, IFormFile? image = null)
+        public async Task<IActionResult> Post([FromQuery] string licensePlate, IFormFile? image = null)
         {
             byte[]? bytes = null;
             string? contentType = null;
@@ -87,7 +87,35 @@ namespace ParkingAPI.Controllers
             if (parking == null)
                 return NotFound();
 
+            await _hub.Clients.All.SendAsync("ReceiveNotification", $"New parking added for license plate: {licensePlate}");
             return Ok(parking);
+        }
+
+        [HttpPost("error")]
+        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> PostError(string message)
+        {
+            if (message != null)
+            {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Error occurred: {message}");
+                return Ok(message);
+            }
+            return BadRequest("No error message provided.");
+        }
+
+        [HttpPut]
+        [ProducesResponseType(typeof(string), 200)]
+        [ProducesResponseType(404)]
+        public async Task<IActionResult> Put(string licensePlate)
+        {
+            var parking = _parkingService.Update(licensePlate);
+            if (parking != null)
+            {
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Parking ended for license plate: {licensePlate}");
+                return Ok(parking);
+            }
+            return NotFound($"Parking with license plate '{licensePlate}' not found.");
         }
 
 
