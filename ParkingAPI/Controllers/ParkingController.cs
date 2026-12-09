@@ -98,7 +98,7 @@ namespace ParkingAPI.Controllers
         {
             if (message != null)
             {
-                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Error occurred: {message}");
+                await _hub.Clients.All.SendAsync("ReceiveNotification", $"Scan failed: {message}");
                 return Ok(message);
             }
             return BadRequest("No error message provided.");
