@@ -20,7 +20,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 builder.Services.AddCors(o => o.AddPolicy("vue", p => p
-        .WithOrigins("https://zpark.tinysoft.dk", "http://127.0.0.1:5500", "https://zpark.tinysoft.dk/")
+        .WithOrigins("https://zpark.tinysoft.dk", "http://127.0.0.1:5500")
         .AllowAnyMethod()
         .AllowAnyHeader()
         .AllowCredentials()));
@@ -66,6 +66,19 @@ builder.Services.AddAuthentication(o =>
         IssuerSigningKey = new SymmetricSecurityKey(key)
 
     };
+    o.Events = new JwtBearerEvents
+    {
+        OnMessageReceived = context =>
+        {
+            var accessToken = context.Request.Query["access_token"];
+            if (!string.IsNullOrEmpty(accessToken) &&
+                context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+            {
+                context.Token = accessToken;
+            }
+            return Task.CompletedTask;
+        }
+    };
 });
 builder.Services.AddScoped<ImageStorage>();
 
@@ -101,9 +114,9 @@ if (app.Environment.IsDevelopment())
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseCors("vue");
-app.MapHub<NotificationHub>("/hubs/notificationHub");
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapHub<NotificationHub>("/hubs/notificationHub");
 
 app.MapControllers();
 
