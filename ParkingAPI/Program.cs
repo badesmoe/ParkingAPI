@@ -20,7 +20,7 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSignalR();
 builder.Services.AddCors(o => o.AddPolicy("vue", p => p
-        .WithOrigins("https://zpark.tinysoft.dk", "http://127.0.0.1:5500")
+        .WithOrigins("https://zpark.tinysoft.dk", "http://127.0.0.1:5500", "https://zpark.tinysoft.dk/")
         .AllowAnyMethod()
         .AllowAnyHeader()
         .AllowCredentials()));
@@ -79,24 +79,24 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<ParkingDbContext>();
+//using (var scope = app.Services.CreateScope())
+//{
+//    var db = scope.ServiceProvider.GetRequiredService<ParkingDbContext>();
 
-    if (!db.User.Any(u => u.Name == "admin"))
-    {
-        var hasher = new PasswordHasher<User>();
-        var admin = new User
-        {
-            Name = "admin",
-            Role = Role.Admin
-        };
-        admin.Password = hasher.HashPassword(admin, "admin");
+//    if (!db.User.Any(u => u.Name == "admin"))
+//    {
+//        var hasher = new PasswordHasher<User>();
+//        var admin = new User
+//        {
+//            Name = "admin",
+//            Role = Role.Admin
+//        };
+//        admin.Password = hasher.HashPassword(admin, "admin");
 
-        db.User.Add(admin);
-        db.SaveChanges();
-    }
-}
+//        db.User.Add(admin);
+//        db.SaveChanges();
+//    }
+//}
 
 app.UseSwagger();
 app.UseSwaggerUI();
